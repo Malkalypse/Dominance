@@ -580,3 +580,5 @@ class Dominance {
 	}
 	// #endregion Events & Lifecycle
 }
+
+const dom = Dominance;
