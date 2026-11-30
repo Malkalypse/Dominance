@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Dominance.js Interactive Demo</title>
+	<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+	<header>
+		<div>
+			<h1>Dominance.js Method Playground</h1>
+			<p>Open DevTools Console to see output from inspection methods. DOM mutations update the Stage on the left.</p>
+		</div>
+		<button class="reset-btn" id="btn-reset">Reset Playground</button>
+	</header>
+
+	<div class="layout">
+
+		<!-- FIRST: Playground Stage (remains on screen) -->
+		<aside class="stage-wrapper">
+
+			<div class="stage-header">
+				<h2>Playground Stage</h2>
+				<div class="legend">
+					<span class="dot" style="background: var(--warn);"></span>Console Output
+					&nbsp;
+					<span class="dot" style="background: var(--success);"></span>DOM Mutation
+				</div>
+			</div>
+
+			<div id="playground">
+
+				<!-- Target Box for Inspection, Classes, Attrs, Styles, Content -->
+				<div id="target-box" class="box demo-target" data-role="primary" data-count="1" title="Initial Title">
+					<div class="box-title">#target-box.demo-target</div>
+					<p id="target-text">Hello from <strong>Dominance.js</strong>!</p>
+				</div>
+
+				<!-- Traversal & Delegation List -->
+				<div id="list-card" class="box">
+					<div class="box-title">#list-card &gt; ul#demo-list</div>
+					<ul id="demo-list" class="item-list">
+						<li class="list-item">Item Alpha</li>
+						<li class="list-item active" id="middle-item">Item Beta (#middle-item)</li>
+						<li class="list-item">Item Gamma</li>
+						<li class="list-item removable">Item Delta (.removable)</li>
+					</ul>
+				</div>
+
+				<!-- Manipulation Zone -->
+				<div id="manip-zone" class="box">
+					<div class="box-title">#manip-zone</div>
+					<div id="manip-anchor" style="padding: 6px; border: 1px solid #475569; border-radius: 4px;">
+						#manip-anchor (insert/wrap/replace/clone/remove target)
+					</div>
+				</div>
+
+				<!-- Form Demo -->
+				<div class="box">
+					<div class="box-title">form#demo-form</div>
+					<form id="demo-form">
+						<input id="demo-input" name="username" type="text" value="alice" placeholder="Username">
+						<select id="demo-select" name="tags" multiple size="3">
+							<option value="dom" selected>dom</option>
+							<option value="js">js</option>
+							<option value="ui" selected>ui</option>
+						</select>
+						<label>
+							<input id="demo-checkbox" name="active" type="checkbox" checked> Active
+						</label>
+					</form>
+				</div>
+
+				<!-- Scroll & Event Target -->
+				<div class="box">
+					<div class="box-title">Scroll &amp; Event Target</div>
+					<button type="button" id="event-target-btn">Click / Event Target (#event-target-btn)</button>
+					<div class="scroll-spacer" style="margin-top: 8px;">
+						<p>Top of scroll container...</p>
+						<p style="margin-top: 120px;" id="scroll-destination">
+							<strong>#scroll-destination</strong> (Scroll target reached!)
+						</p>
+						<p style="margin-bottom: 60px;">Bottom padding...</p>
+					</div>
+				</div>
+			</div>
+		</aside>
+
+		<!-- SECOND: Scrollable Method Controls -->
+		<main class="controls">
+
+			<section class="group">
+				<h2>1. Basic Lookup</h2>
+				<div class="method-list">
+
+					<div class="method-item">
+						<button class="inspect" data-action="byId">byId()</button>
+						<div class="method-meta">
+							<p>Calls <code>document.getElementById( id )</code> to retrieve a single element by ID.</p>
+							<span class="target-tag">Example:<pre>
+dom.byId( 'target-box' );</pre>
+							</span>
+						</div>
+					</div>
+
+					<div class="method-item">
+						<button class="inspect" data-action="get">get()</button>
+						<div class="method-meta">
+							<p>Calls <code>root.querySelector( selector )</code> to find the first matching descendant.</p>
+							<span class="target-tag">Example:<pre>
+dom.get( '#demo-list .active', playground );</pre>
+							</span>
+						</div>
+					</div>
+
+					<div class="method-item">
+						<button class="inspect" data-action="getSafe">getSafe()</button>
+						<div class="method-meta">
+							<p>Wraps <code>querySelector()</code> in a <code>try/catch</code> block, returning <code>null</code> on invalid selectors.</p>
+							<span class="target-tag">Example:<pre>
+dom.getSafe( '#target-box' );
+dom.getSafe( 'div[invalid===' );</pre>
+							</span>
+						</div>
+					</div>
+
+					<div class="method-item">
+						<button class="inspect" data-action="getAll">getAll()</button>
+						<div class="method-meta">
+							<p>Calls <code>root.querySelectorAll( selector )</code> and spreads the <code>NodeList</code> into a real <code>Array</code>.</p>
+							<span class="target-tag">Example:<pre>
+dom.getAll( '#demo-list li' );</pre>
+							</span>
+						</div>
+					</div>
+
+					<div class="method-item">
+						<button class="inspect" data-action="getAllSafe">getAllSafe()</button>
+						<div class="method-meta">
+							<p>Wraps <code>querySelectorAll()</code> in <code>try/catch</code>, returning <code>[]</code> if the selector syntax fails.</p>
+							<span class="target-tag">Example:<pre>
+dom.getAllSafe( '.box', playground );
+dom.getAllSafe( '>>bad<<' );</pre>
+							</span>
+						</div>
+					</div>
+
+					<div class="method-item">
+						<button class="inspect" data-action="existsId">existsId()</button>
+						<div class="method-meta">
+							<p>Coerces <code>document.getElementById( id )</code> to a boolean to verify an ID exists in the DOM.</p>
+							<span class="target-tag">Example:<pre>
+dom.existsId( 'target-box' );
+dom.existsId( 'non-existent' );</pre>
+							</span>
+						</div>
+					</div>
+
+					<div class="method-item">
+						<button class="inspect" data-action="existsSelector">existsSelector()</button>
+						<div class="method-meta">
+							<p>Coerces a safe <code>querySelector()</code> call to a boolean to check if any element matches.</p>
+							<span class="target-tag">Example:<pre>
+dom.existsSelector( '.list-item.active' );
+dom.existsSelector( '.nope' );</pre>
+							</span>
+						</div>
+					</div>
+
+				</div>
+			</section>
+
+			<section class="group">
+				<h2>2. Traversal</h2>
+				<div class="method-list">
+
+					<div class="method-item">
+						<button class="inspect" data-action="parent">parent()</button>
+						<div class="method-meta">
+							<p>Reads the <code>Element.parentElement</code> property.</p>
+							<span class="target-tag">Example:<pre>
+dom.parent( dom.byId( 'middle-item' ) );</pre>
+							</span>
+						</div>
+					</div>
+
+					<div class="method-item">
+						<button class="inspect" data-action="closest">closest()</button>
+						<div class="method-meta">
+							<p>Calls <code>Element.closest( selector )</code> to walk upward until an ancestor matches.</p>
+							<span class="target-tag">Example:<pre>
+dom.closest( dom.byId( 'middle-item' ), '.box' );</pre>
+							</span>
+						</div>
+					</div>
+
+					<div class="method-item">
+						<button class="inspect" data-action="ancestors">ancestors()</button>
+						<div class="method-meta">
+							<p>Walks the <code>parentElement</code> chain upward into an array (optionally filtered with <code>Element.matches()</code>).</p>
+							<span class="target-tag">Example:<pre>
+dom.ancestors( dom.byId( 'middle-item' ) );</pre>
+							</span>
+						</div>
+					</div>
+
+					<div class="method-item">
+						<button class="inspect" data-action="children">children()</button>
+						<div class="method-meta">
+							<p>Converts the live <code>HTMLCollection</code> from <code>Element.children</code> into an array.</p>
+							<span class="target-tag">Example:<pre>
+dom.children( dom.byId( 'demo-list' ) );</pre>
+							</span>
+						</div>
+					</div>
+
+					<div class="method-item">
+						<button class="inspect" data-action="siblings">siblings()</button>
+						<div class="method-meta">
+							<p>Filters <code>el.parentElement.children</code> to exclude the element itself.</p>
+							<span class="target-tag">Example:<pre>
+dom.siblings( dom.byId( 'middle-item' ) );</pre>
+							</span>
+						</div>
+					</div>
+
+					<div class="method-item">
+						<button class="inspect" data-action="next">next()</button>
+						<div class="method-meta">
+							<p>Reads <code>Element.nextElementSibling</code> (looping if a filter selector is provided).</p>
+							<span class="target-tag">Example:<pre>
+dom.next( dom.byId( 'middle-item' ) );</pre>
+							</span>
+						</div>
+					</div>
+
+					<div class="method-item">
+						<button class="inspect" data-action="prev">prev()</button>
+						<div class="method-meta">
+							<p>Reads <code>Element.previousElementSibling</code> (looping if a filter selector is provided).</p>
+							<span class="target-tag">Example:<pre>
+dom.prev( dom.byId( 'middle-item' ) );</pre>
+							</span>
+						</div>
+					</div>
+
+					<div class="method-item">
+						<button class="inspect" data-action="index">index()</button>
+						<div class="method-meta">
+							<p>Finds the element's zero-based position via <code>[...parentElement.children].indexOf(el)</code>.</p>
+							<span class="target-tag">Example:<pre>
+dom.index( dom.byId( 'middle-item' ) );</pre>
+							</span>
+						</div>
+					</div>
+
+				</div>
+			</section>
+
+			<section class="group">
+				<h2>3. Element Inspection</h2>
+				<div class="method-list">
+
+					<div class="method-item">
+						<button class="inspect" data-action="getTagName">getTagName()</button>
+						<div class="method-meta">
+							<p>Reads <code>Element.tagName</code> and normalizes it with <code>.toLowerCase()</code>.</p>
+							<span class="target-tag">Example:<pre>
+dom.getTagName( dom.byId( 'demo-list' ) );</pre>
+							</span>
+						</div>
+					</div>
+
+					<div class="method-item">
+						<button class="inspect" data-action="isElement">isElement()</button>
+						<div class="method-meta">
+							<p>Checks <code>node instanceof Element</code> to distinguish elements from text/document nodes.</p>
+							<span class="target-tag">Example:<pre>
+dom.isElement( dom.byId( 'target-box' ) );</pre>
+							</span>
+						</div>
+					</div>
+
+					<div class="method-item">
+						<button class="inspect" data-action="matches">matches()</button>
+						<div class="method-meta">
+							<p>Calls <code>Element.matches( selector )</code> to test if an element satisfies a CSS selector.</p>
+							<span class="target-tag">Example:<pre>
+dom.matches( dom.byId( 'middle-item' ), 'li.active' );</pre>
+							</span>
+						</div>
+					</div>
+
+					<div class="method-item">
+						<button class="inspect" data-action="contains">contains()</button>
+						<div class="method-meta">
+							<p>Uses <code>Node.contains( child )</code> to check descendant containment.</p>
+							<span class="target-tag">Example:<pre>
+dom.contains( dom.byId( 'demo-list' ), dom.byId( 'middle-item' ) );</pre>
+							</span>
+						</div>
+					</div>
+
+					<div class="method-item">
+						<button class="inspect" data-action="isVisible">isVisible()</button>
+						<div class="method-meta">
+							<p>Uses <code>Element.checkVisibility()</code> (or falls back to <code>getComputedStyle()</code> + <code>getClientRects()</code>).</p>
+							<span class="target-tag">Example:<pre>
+dom.isVisible( dom.byId( 'target-box' ) );</pre>
+							</span>
+						</div>
+					</div>
+
+					<div class="method-item">
+						<button class="inspect" data-action="isInViewport">isInViewport()</button>
+						<div class="method-meta">
+							<p>Compares <code>Element.getBoundingClientRect()</code> against <code>window.innerWidth</code> and <code>innerHeight</code>.</p>
+							<span class="target-tag">Example:<pre>
+dom.isInViewport( dom.byId( 'target-box' ) );
+dom.isInViewport( dom.byId( 'scroll-destination' ) );</pre>
+							</span>
+						</div>
+					</div>
+
+					<div class="method-item">
+						<button class="inspect" data-action="getFocusable">getFocusable()</button>
+						<div class="method-meta">
+							<p>Queries interactive tags/<code>tabindex</code> attributes via <code>querySelectorAll()</code> and filters visible items.</p>
+							<span class="target-tag">Example:<pre>
+dom.getFocusable( playground );</pre>
+							</span>
+						</div>
+					</div>
+
+				</div>
+			</section>
+
+			<section class="group">
+				<h2>4. Classes, Attributes &amp; Data</h2>
+				<div class="method-list">
+
+					<div class="method-item">
+						<button class="mutate" data-action="addClass">addClass()</button>
+						<div class="method-meta">
+							<p>Calls <code>Element.classList.add()</code> (splitting space-separated class strings automatically).</p>
+							<span class="target-tag">Example:<pre>
+dom.addClass( dom.byId( 'target-box' ), 'highlight', 'extra-class' );</pre>
+							</span>
+						</div>
+					</div>
+
+					<div class="method-item">
+						<button class="mutate" data-action="removeClass">removeClass()</button>
+						<div class="method-meta">
+							<p>Calls <code>Element.classList.remove()</code> for one or more class names.</p>
+							<span class="target-tag">Example:<pre>
+dom.removeClass( dom.byId( 'target-box' ), 'highlight', 'alt-highlight' );</pre>
+							</span>
+						</div>
+					</div>
+
+					<div class="method-item">
+						<button class="mutate" data-action="toggleClass">toggleClass()</button>
+						<div class="method-meta">
+							<p>Calls <code>Element.classList.toggle( className, force )</code>.</p>
+							<span class="target-tag">Example:<pre>
+dom.toggleClass( dom.byId( 'target-box' ), 'alt-highlight' );</pre>
+							</span>
+						</div>
+					</div>
+
+					<div class="method-item">
+						<button class="inspect" data-action="hasClass">hasClass()</button>
+						<div class="method-meta">
+							<p>Calls <code>Element.classList.contains( className )</code>.</p>
+							<span class="target-tag">Example:<pre>
+dom.hasClass( dom.byId( 'target-box' ), 'highlight' );</pre>
+							</span>
+						</div>
+					</div>
+
+					<div class="method-item">
+						<button class="mutate" data-action="replaceClass">replaceClass()</button>
+						<div class="method-meta">
+							<p>Calls <code>Element.classList.replace( oldClass, newClass )</code>.</p>
+							<span class="target-tag">Example:<pre>
+const ok = dom.replaceClass( dom.byId( 'target-box' ), 'highlight', 'alt-highlight' );
+
+if( !ok ) dom.replaceClass( dom.byId( 'target-box' ), 'alt-highlight', 'highlight' );</pre>
+							</span>
+						</div>
+					</div>
+
+					<div class="method-item">
+						<button class="inspect" data-action="getAttr">getAttr()</button>
+						<div class="method-meta">
+							<p>Reads an HTML attribute using <code>Element.getAttribute( name )</code>.</p>
+							<span class="target-tag">Example:<pre>
+dom.getAttr( dom.byId( 'target-box' ), 'title' );</pre>
+							</span>
+						</div>
+					</div>
+
+					<div class="method-item">
+						<button class="mutate" data-action="setAttr">setAttr()</button>
+						<div class="method-meta">
+							<p>Calls <code>Element.setAttribute()</code> (or <code>removeAttribute()</code> when given <code>null</code>/<code>false</code>).</p>
+							<span class="target-tag">Example:<pre>
+const box = dom.byId( 'target-box' );
+
+dom.setAttr( box, 'title', 'Updated via dom.setAttr()' );
+dom.setText( dom.byId( 'target-text' ), `Title attr is now: "${dom.getAttr( box, 'title' )}"` );</pre>
+							</span>
+						</div>
+					</div>
+
+					<div class="method-item">
+						<button class="mutate" data-action="setAttrs">setAttrs()</button>
+						<div class="method-meta">
+							<p>Iterates <code>Object.entries( attrs )</code> and applies each via <code>setAttribute()</code>.</p>
+							<span class="target-tag">Example:<pre>
+const box = dom.byId( 'target-box' );
+
+dom.setAttrs( box, { title: 'Batch Attrs', 'aria-label': 'Demo Box', 'data-batch': 'yes' } );
+dom.setText( dom.byId( 'target-text' ), 'Applied batch attributes via setAttrs().' );</pre>
+							</span>
+						</div>
+					</div>
+
+					<div class="method-item">
+						<button class="mutate" data-action="removeAttr">removeAttr()</button>
+						<div class="method-meta">
+							<p>Calls <code>Element.removeAttribute()</code> for each provided attribute name.</p>
+							<span class="target-tag">Example:<pre>
+const box = dom.byId( 'target-box' );
+
+dom.removeAttr( box, 'title', 'aria-label' );
+dom.setText( dom.byId( 'target-text' ), 'Removed title & aria-label attributes.' );</pre>
+							</span>
+						</div>
+					</div>
+
+					<div class="method-item">
+						<button class="inspect" data-action="hasAttr">hasAttr()</button>
+						<div class="method-meta">
+							<p>Calls <code>Element.hasAttribute( name )</code>.</p>
+							<span class="target-tag">Example:<pre>
+dom.hasAttr( dom.byId( 'target-box' ), 'title' );</pre>
+							</span>
+						</div>
+					</div>
+
+					<div class="method-item">
+						<button class="inspect" data-action="getData">getData()</button>
+						<div class="method-meta">
+							<p>Reads <code>HTMLElement.dataset[key]</code> corresponding to <code>data-*</code> attributes.</p>
+							<span class="target-tag">Example:<pre>
+const box = dom.byId( 'target-box' );
+
+dom.getData( box, 'role' );
+dom.getData( box, 'count' );</pre>
+							</span>
+						</div>
+					</div>
+
+					<div class="method-item">
+						<button class="mutate" data-action="setData">setData()</button>
+						<div class="method-meta">
+							<p>Assigns <code>HTMLElement.dataset[key]</code> (or uses <code>delete</code> when nullish).</p>
+							<span class="target-tag">Example:<pre>
+const box = dom.byId( 'target-box' );
+const nextCount = Number( dom.getData( box, 'count' ) || 0 ) + 1;
+
+dom.setData( box, 'count', nextCount );
+dom.setText( dom.byId( 'target-text' ), `data-count updated to ${nextCount}` );</pre>
+							</span>
+						</div>
+					</div>
+
+				</div>
+			</section>
+
+			<section class="group">
+				<h2>5. Styles, Geometry &amp; Scrolling</h2>
+				<div class="method-list">
+
+					<div class="method-item">
+						<button class="inspect" data-action="getStyle">getStyle()</button>
+						<div class="method-meta">
+							<p>Reads resolved CSS via <code>window.getComputedStyle( el ).getPropertyValue( prop )</code>.</p>
+							<span class="target-tag">Example:<pre>
+dom.getStyle( dom.byId( 'target-box' ), 'background-color' );</pre>
+							</span>
+						</div>
+					</div>
+
+					<div class="method-item">
+						<button class="mutate" data-action="setStyle">setStyle()</button>
+						<div class="method-meta">
+							<p>Updates inline <code>HTMLElement.style</code> via <code>Object.assign()</code> or key/value assignment.</p>
+							<span class="target-tag">Example:<pre>
+dom.setStyle( dom.byId( 'target-box' ), {
+  borderColor: '#38bdf8',
+  borderStyle: 'solid',
+  transform: 'scale(1.01)'
+} );</pre>
+							</span>
+						</div>
+					</div>
+
+					<div class="method-item">
+						<button class="mutate" data-action="hide">hide()</button>
+						<div class="method-meta">
+							<p>Sets inline <code>el.style.display = 'none'</code>.</p>
+							<span class="target-tag">Example:<pre>
+dom.hide( dom.byId( 'target-box' ) );</pre>
+							</span>
+						</div>
+					</div>
+
+					<div class="method-item">
+						<button class="mutate" data-action="show">show()</button>
+						<div class="method-meta">
+							<p>Resets inline <code>el.style.display</code> to <code>''</code> (or an explicit display type).</p>
+							<span class="target-tag">Example:<pre>
+dom.show( dom.byId( 'target-box' ) );</pre>
+							</span>
+						</div>
+					</div>
+
+					<div class="method-item">
+						<button class="mutate" data-action="toggleDisplay">toggleDisplay()</button>
+						<div class="method-meta">
+							<p>Inspects <code>getComputedStyle( el ).display</code> and flips inline <code>style.display</code>.</p>
+							<span class="target-tag">Example:<pre>
+dom.toggleDisplay( dom.byId( 'target-box' ) );</pre>
+							</span>
+						</div>
+					</div>
+
+					<div class="method-item">
+						<button class="inspect" data-action="getRect">getRect()</button>
+						<div class="method-meta">
+							<p>Calls <code>Element.getBoundingClientRect()</code> for viewport-relative size and position.</p>
+							<span class="target-tag">Example:<pre>
+dom.getRect( dom.byId( 'target-box' ) );</pre>
+							</span>
+						</div>
+					</div>
+
+					<div class="method-item">
+						<button class="inspect" data-action="getOffset">getOffset()</button>
+						<div class="method-meta">
+							<p>Adds <code>window.scrollY</code> / <code>scrollX</code> to <code>getBoundingClientRect()</code> for document coordinates.</p>
+							<span class="target-tag">Example:<pre>
+dom.getOffset( dom.byId( 'target-box' ) );</pre>
+							</span>
+						</div>
+					</div>
+
+					<div class="method-item">
+						<button class="mutate" data-action="scrollTo">scrollTo()</button>
+						<div class="method-meta">
+							<p>Calls <code>Element.scrollIntoView( options )</code> for smooth scrolling.</p>
+							<span class="target-tag">Example:<pre>
+dom.scrollTo(
+  dom.byId( 'scroll-destination' ),
+  { behavior: 'smooth', block: 'center' }
+);</pre>
+							</span>
+						</div>
+					</div>
+
+				</div>
+			</section>
+
+			<section class="group">
+				<h2>6. Content &amp; Forms</h2>
+				<div class="method-list">
+
+					<div class="method-item">
+						<button class="inspect" data-action="getText">getText()</button>
+						<div class="method-meta">
+							<p>Reads raw text via <code>Node.textContent</code>.</p>
+							<span class="target-tag">Example:<pre>
+dom.getText( dom.byId( 'target-text' ) );</pre>
+							</span>
+						</div>
+					</div>
+
+					<div class="method-item">
+						<button class="mutate" data-action="setText">setText()</button>
+						<div class="method-meta">
+							<p>Safely sets plain text via <code>Node.textContent</code> (escapes HTML).</p>
+							<span class="target-tag">Example:<pre>
+dom.setText( dom.byId( 'target-text' ), 'Text replaced cleanly with setText()!' );</pre>
+							</span>
+						</div>
+					</div>
+
+					<div class="method-item">
+						<button class="inspect" data-action="getHtml">getHtml()</button>
+						<div class="method-meta">
+							<p>Reads serialized HTML markup via <code>Element.innerHTML</code>.</p>
+							<span class="target-tag">Example:<pre>
+dom.getHtml( dom.byId( 'target-text' ) );</pre>
+							</span>
+						</div>
+					</div>
+
+					<div class="method-item">
+						<button class="mutate" data-action="setHtml">setHtml()</button>
+						<div class="method-meta">
+							<p>Parses and replaces child markup via <code>Element.innerHTML</code>.</p>
+							<span class="target-tag">Example:<pre>
+dom.setHtml(
+  dom.byId( 'target-text' ),
+  'Updated with &lt;em&gt;setHtml()&lt;/em&gt; and &lt;u&gt;markup&lt;/u&gt;!'
+);</pre>
+							</span>
+						</div>
+					</div>
+
+					<div class="method-item">
+						<button class="mutate" data-action="clear">clear()</button>
+						<div class="method-meta">
+							<p>Calls <code>Element.replaceChildren()</code> with no arguments to remove all child nodes.</p>
+							<span class="target-tag">Example:<pre>
+dom.byId( 'manip-zone' );</pre>
+							</span>
+						</div>
+					</div>
+
+					<div class="method-item">
+						<button class="inspect" data-action="getValue">getValue()</button>
+						<div class="method-meta">
+							<p>Reads <code>.value</code>, <code>.checked</code> (checkbox), or <code>.selectedOptions</code> (multi-select).</p>
+							<span class="target-tag">Example:<pre>
+dom.getValue( dom.byId( 'demo-input' ) );
+dom.getValue( dom.byId( 'demo-select' ) );
+dom.getValue( dom.byId( 'demo-checkbox' ) );</pre>
+							</span>
+						</div>
+					</div>
+
+					<div class="method-item">
+						<button class="mutate" data-action="setValue">setValue()</button>
+						<div class="method-meta">
+							<p>Updates <code>.value</code>, <code>.checked</code>, or option <code>.selected</code> states.</p>
+							<span class="target-tag">Example:<pre>
+dom.setValue( dom.byId( 'demo-input' ), 'dominance_user' );
+dom.setValue( dom.byId( 'demo-select' ), ['js', 'ui'] );
+dom.setValue( dom.byId( 'demo-checkbox' ), false );</pre>
+							</span>
+						</div>
+					</div>
+
+					<div class="method-item">
+						<button class="inspect" data-action="serializeForm">serializeForm()</button>
+						<div class="method-meta">
+							<p>Constructs <code>new FormData(form)</code> and collects entries into a plain object (grouping repeated keys).</p>
+							<span class="target-tag">Example:<pre>
+dom.serializeForm( dom.byId( 'demo-form' ) );</pre>
+							</span>
+						</div>
+					</div>
+
+				</div>
+			</section>
+
+			<section class="group">
+				<h2>7. DOM Manipulation</h2>
+				<div class="method-list">
+
+					<div class="method-item">
+						<button class="mutate" data-action="create">create()</button>
+						<div class="method-meta">
+							<p>Calls <code>document.createElement( tag )</code> and sets optional <code>className</code>, <code>id</code>, and <code>textContent</code>.</p>
+							<span class="target-tag">Example:<pre>
+const el = dom.create( 'highlight', null, 'Created via dom.create()', 'div' );
+
+dom.setStyle( el, { padding: '6px', marginTop: '6px', borderRadius: '4px' } );
+dom.append( dom.byId( 'manip-zone' ), el );</pre>
+							</span>
+						</div>
+					</div>
+
+					<div class="method-item">
+						<button class="mutate" data-action="build">build()</button>
+						<div class="method-meta">
+							<p>Creates an element via <code>document.createElement()</code> and applies attrs, styles, children, and listeners.</p>
+							<span class="target-tag">Example:<pre>
+const card = dom.build( 'div', {
+  className: 'alt-highlight',
+  style: { padding: '8px', marginTop: '6px' },
+  children: [
+    dom.build( 'strong', { text: 'Built with dom.build() ' } ),
+    dom.build( 'span', { text: '(click me!)' } )
+  ],
+  events: {
+    click: () => alert( 'Clicked element created by dom.build()!' )
+  }
+} );
+
+dom.append( dom.byId( 'manip-zone' ), card );</pre>
+							</span>
+						</div>
+					</div>
+
+					<div class="method-item">
+						<button class="mutate" data-action="fromHtml">fromHtml()</button>
+						<div class="method-meta">
+							<p>Parses an HTML string inside a <code>&lt;template&gt;</code> element and extracts <code>template.content</code>.</p>
+							<span class="target-tag">Example:<pre>
+const el = dom.fromHtml( '&lt;div style="margin-top:6px; padding:6px; background:#0f766e; border-radius:4px;"&gt;Parsed via &lt;b&gt;fromHtml()&lt;/b&gt;&lt;/div&gt;' );
+
+dom.append( dom.byId( 'manip-zone' ), el );</pre>
+							</span>
+						</div>
+					</div>
+
+					<div class="method-item">
+						<button class="mutate" data-action="append">append()</button>
+						<div class="method-meta">
+							<p>Calls <code>Element.append()</code> to insert nodes/strings at the end of a parent.</p>
+							<span class="target-tag">Example:<pre>
+dom.append(
+  dom.byId( 'manip-zone' ),
+  dom.create( null, null, 'Appended item', 'div' )
+);</pre>
+							</span>
+						</div>
+					</div>
+
+					<div class="method-item">
+						<button class="mutate" data-action="prepend">prepend()</button>
+						<div class="method-meta">
+							<p>Calls <code>Element.prepend()</code> to insert nodes/strings at the start of a parent.</p>
+							<span class="target-tag">Example:<pre>
+dom.prepend(
+  dom.byId( 'manip-zone' ),
+  dom.create( null, null, 'Prepended item', 'div' )
+);</pre>
+							</span>
+						</div>
+					</div>
+
+					<div class="method-item">
+						<button class="mutate" data-action="insertBefore">insertBefore()</button>
+						<div class="method-meta">
+							<p>Calls <code>refNode.parentNode.insertBefore( newNode, refNode )</code>.</p>
+							<span class="target-tag">Example:<pre>
+dom.insertBefore(
+  dom.create( null, null, 'Inserted BEFORE #manip-anchor', 'div' ),
+  dom.byId( 'manip-anchor' )
+);</pre>
+							</span>
+						</div>
+					</div>
+
+					<div class="method-item">
+						<button class="mutate" data-action="insertAfter">insertAfter()</button>
+						<div class="method-meta">
+							<p>Calls <code>ChildNode.after( newNode )</code> directly after the reference node.</p>
+							<span class="target-tag">Example:<pre>
+dom.insertAfter(
+  dom.create( null, null, 'Inserted AFTER #manip-anchor', 'div' ),
+  dom.byId( 'manip-anchor' )
+);</pre>
+							</span>
+						</div>
+					</div>
+
+					<div class="method-item">
+						<button class="mutate" data-action="replace">replace()</button>
+						<div class="method-meta">
+							<p>Calls <code>ChildNode.replaceWith( ...newNodes )</code> to swap out an element.</p>
+							<span class="target-tag">Example:<pre>
+const anchor = dom.byId( 'manip-anchor' );
+const replacement = dom.create( 'highlight', 'manip-anchor', 'Replaced #manip-anchor!', 'div' );
+
+dom.setStyle( replacement, { padding: '6px', borderRadius: '4px' } );
+dom.replace( anchor, replacement );</pre>
+							</span>
+						</div>
+					</div>
+
+					<div class="method-item">
+						<button class="mutate" data-action="wrap">wrap()</button>
+						<div class="method-meta">
+							<p>Inserts a wrapper before the target via <code>insertBefore()</code> then moves the target inside with <code>appendChild()</code>.</p>
+							<span class="target-tag">Example:<pre>
+const anchor = dom.byId( 'manip-anchor' );
+
+if( anchor && !anchor.parentElement.classList.contains( 'wrapped-shell' ) ) {
+  dom.wrap( anchor, dom.create( 'wrapped-shell' ) );
+}</pre>
+							</span>
+						</div>
+					</div>
+
+					<div class="method-item">
+						<button class="mutate" data-action="unwrap">unwrap()</button>
+						<div class="method-meta">
+							<p>Moves child nodes out before the wrapper via <code>insertBefore()</code>, then calls <code>wrapper.remove()</code>.</p>
+							<span class="target-tag">Example:<pre>
+if( dom.get( '.wrapped-shell', playground ) ) dom.unwrap( shell );</pre>
+							</span>
+						</div>
+					</div>
+
+					<div class="method-item">
+						<button class="mutate" data-action="clone">clone()</button>
+						<div class="method-meta">
+							<p>Duplicates a node and its subtree using <code>Node.cloneNode( deep )</code>.</p>
+							<span class="target-tag">Example:<pre>
+const anchor = dom.byId( 'manip-anchor' );
+const copy = dom.clone( anchor, true );
+
+if( copy ) {
+  copy.removeAttribute( 'id' );
+  dom.setText( copy, 'Cloned #manip-anchor' );
+  dom.append( dom.byId( 'manip-zone' ), copy );
+}</pre>
+							</span>
+						</div>
+					</div>
+
+					<div class="method-item">
+						<button class="mutate" data-action="remove">remove()</button>
+						<div class="method-meta">
+							<p>Detaches an element from the DOM via <code>ChildNode.remove()</code>.</p>
+							<span class="target-tag">Example:<pre>
+dom.remove( dom.byId( 'manip-anchor' ) );</pre>
+							</span>
+						</div>
+					</div>
+
+					<div class="method-item">
+						<button class="mutate" data-action="removeAll">removeAll()</button>
+						<div class="method-meta">
+							<p>Finds matches via <code>querySelectorAll()</code> and calls <code>el.remove()</code> on each.</p>
+							<span class="target-tag">Example:<pre>
+dom.removeAll( '.removable', playground );</pre>
+							</span>
+						</div>
+					</div>
+
+				</div>
+			</section>
+
+			<section class="group">
+				<h2>8. Events &amp; Lifecycle</h2>
+				<div class="method-list">
+
+					<div class="method-item">
+						<button class="mutate" data-action="on">on()</button>
+						<div class="method-meta">
+							<p>Calls <code>EventTarget.addEventListener()</code> and returns an unsubscribe cleanup function.</p>
+							<span class="target-tag">Example:<pre>
+const btn = dom.byId( 'event-target-btn' );
+
+if( !offHandlerRef ) {
+  offHandlerRef = namedClickHandler;
+  dom.on( btn, 'click', offHandlerRef );
+  dom.setText( btn, 'Listener attached via on() — click me!' );
+}</pre>
+							</span>
+						</div>
+					</div>
+
+					<div class="method-item">
+						<button class="mutate" data-action="once">once()</button>
+						<div class="method-meta">
+							<p>Calls <code>addEventListener()</code> with <code>{ once: true }</code> so the handler auto-removes after firing.</p>
+							<span class="target-tag">Example:<pre>
+const btn = dom.byId( 'event-target-btn' );
+
+dom.once( btn, 'click', () => {
+  alert( 'One-time listener fired via dom.once()!' );
+} );
+dom.setText( btn, 'One-time listener attached via once() — click me!' );</pre>
+							</span>
+						</div>
+					</div>
+
+					<div class="method-item">
+						<button class="mutate" data-action="off">off()</button>
+						<div class="method-meta">
+							<p>Calls <code>EventTarget.removeEventListener()</code> for a previously bound handler reference.</p>
+							<span class="target-tag">Example:<pre>
+const btn = dom.byId( 'event-target-btn' );
+
+if( offHandlerRef ) {
+  dom.off( btn, 'click', offHandlerRef );
+  offHandlerRef = null;
+  dom.setText( btn, 'Listener removed via off()' );
+}</pre>
+							</span>
+						</div>
+					</div>
+
+					<div class="method-item">
+						<button class="mutate" data-action="delegate">delegate()</button>
+						<div class="method-meta">
+							<p>Attaches a single parent listener that checks <code>e.target.closest( selector )</code> on bubbling events.</p>
+							<span class="target-tag">Example:<pre>
+const list = dom.byId( 'demo-list' );
+
+if( unsubscribeDelegate ) unsubscribeDelegate();
+
+unsubscribeDelegate = dom.delegate( list, 'li', 'click', ( e, li ) => {
+  dom.toggleClass( li, 'highlight' );
+  console.log( '[delegate] Clicked list item:', dom.getText( li ) );
+} );
+
+dom.setText( dom.byId( 'target-text' ), 'Delegation active on #demo-list — click any &lt;li&gt;!' );</pre>
+							</span>
+						</div>
+					</div>
+
+					<div class="method-item">
+						<button class="mutate" data-action="emit">emit()</button>
+						<div class="method-meta">
+							<p>Instantiates <code>new CustomEvent( name, { detail } )</code> and fires <code>EventTarget.dispatchEvent()</code>.</p>
+							<span class="target-tag">Example:<pre>
+dom.emit( dom.byId( 'event-target-btn' ), 'dominance:ping', {
+  timestamp: new Date().toLocaleTimeString()
+} );</pre>
+							</span>
+						</div>
+					</div>
+
+					<div class="method-item">
+						<button class="inspect" data-action="ready">ready()</button>
+						<div class="method-meta">
+							<p>Checks <code>document.readyState</code> and runs immediately or subscribes to <code>DOMContentLoaded</code>.</p>
+							<span class="target-tag">Example:<pre>
+dom.ready( () => {
+  log( 'ready', 'DOM is ready! Callback executed.' );
+} );</pre>
+							</span>
+						</div>
+					</div>
+
+				</div>
+			</section>
+
+		</main>
+	</div>
+
+	<script src="src/Dominance.js"></script>
+	<script src="script.js"></script>
+</body>
+</html>
